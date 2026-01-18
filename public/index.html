@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Sneaker Store</title>
+</head>
+<body>
+  <h1>Sneaker Store</h1>
+
+  <h3>Add product</h3>
+  <form id="form">
+    <input id="name" placeholder="Name" />
+    <input id="brand" placeholder="Brand" />
+    <input id="price" placeholder="Price" type="number" />
+    <select id="category">
+      <option value="lifestyle">lifestyle</option>
+      <option value="running">running</option>
+      <option value="basketball">basketball</option>
+      <option value="training">training</option>
+      <option value="other">other</option>
+    </select>
+    <input id="min" placeholder="Size min" type="number" />
+    <input id="max" placeholder="Size max" type="number" />
+    <button>Add</button>
+  </form>
+
+  <h3>Products</h3>
+  <ul id="list"></ul>
+
+  <script>
+    async function load() {
+      const res = await fetch("/products");
+      const data = await res.json();
+      document.getElementById("list").innerHTML =
+        data.map(p => `<li>${p.brand} ${p.name} — ${p.price}</li>`).join("");
+    }
+
+    document.getElementById("form").onsubmit = async (e) => {
+      e.preventDefault();
+
+      await fetch("/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.value,
+          brand: brand.value,
+          price: Number(price.value),
+          category: category.value,
+          sizeRange: { min: Number(min.value), max: Number(max.value) }
+        })
+      });
+
+      e.target.reset();
+      load();
+    };
+
+    load();
+  </script>
+</body>
+</html>
